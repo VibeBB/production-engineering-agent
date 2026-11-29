@@ -161,6 +161,10 @@ jobs:
       # Attestation only needs the pushed digest: run it as a background
       # step overlapping every post-build leg and join it before the
       # summary/lock steps that read its attestation-url output.
+      - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.76.2
+          cache: true
       - name: Warm Trivy DB caches
         run: |
           set -euo pipefail
@@ -184,6 +188,7 @@ jobs:
         id: trivy-scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          skip-setup-trivy: true
           # The job pre-warms this cache; restoring the date-keyed cache over it fails.
           cache: false
           scan-type: image
