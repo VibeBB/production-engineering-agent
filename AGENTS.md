@@ -42,8 +42,8 @@ agents, commands, skills, hooks, launcher, and MCP configuration. Every
 plugin CLI/MCP action runs in the locked `ghcr.io/vibebb/prodeng-tools`
 image through `plugins/prodeng/scripts/prodeng_launcher.py`. The launcher
 does not fall back to host execution. Do not create placeholder
-`tools-image.json` or `docker/image-digests.json`; the publish workflow
-creates digest locks after an image is published.
+`tools-image.json` or `docker/image-digests.json`. These are checked-in
+development pins; the publisher does not rewrite them.
 
 `src/prodeng/render.py` owns contract-derived production-sheet renders;
 `src/prodeng/ux_liaison.py` validates UX-creator SLP v2 inbox and response
