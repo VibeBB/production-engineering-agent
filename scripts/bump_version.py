@@ -1,7 +1,8 @@
 """Bump the prodeng plugin version across every version-bearing file.
 
-Updates plugins/prodeng/.plugin/plugin.json, pyproject.toml, the SKILL.md
-frontmatter lines and the production-engineering-agent package entry in uv.lock.
+Updates plugins/prodeng/.plugin/plugin.json, pyproject.toml, the package
+version, SKILL.md frontmatter lines and the production-engineering-agent
+package entry in uv.lock.
 Fails closed if the source files disagree on the current version.
 """
 
@@ -17,6 +18,7 @@ SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 VERSION_FILES = [
     "plugins/prodeng/.plugin/plugin.json",
     "pyproject.toml",
+    "src/prodeng/__init__.py",
     *[
         path.relative_to(Path(__file__).resolve().parents[1]).as_posix()
         for path in sorted(
@@ -28,8 +30,9 @@ VERSION_FILES = [
 _PATTERNS = {
     "plugins/prodeng/.plugin/plugin.json": re.compile(r'"version":\s*"([^"]+)"'),
     "pyproject.toml": re.compile(r'(?m)^version = "([^"]+)"'),
+    "src/prodeng/__init__.py": re.compile(r'(?m)^__version__ = "([^"]+)"'),
 }
-_PATTERNS.update({path: re.compile(r"(?m)^version: (.+)$") for path in VERSION_FILES[2:]})
+_PATTERNS.update({path: re.compile(r"(?m)^version: (.+)$") for path in VERSION_FILES[3:]})
 
 UV_LOCK = "uv.lock"
 UV_LOCK_RE = re.compile(r'(?m)^(name = "production-engineering-agent"\nversion = )"([^"]+)"')
