@@ -50,6 +50,43 @@ def test_version_bump_refuses_leading_zero() -> None:
     assert "not X.Y.Z" in result.stderr
 
 
+def test_version_bump_rewrites_runtime_version(tmp_path: Path) -> None:
+    version = "0.1.0"
+    (tmp_path / "plugins/prodeng/.plugin").mkdir(parents=True)
+    (tmp_path / "plugins/prodeng/.plugin/plugin.json").write_text(
+        f'{{"version":"{version}"}}\n', encoding="utf-8"
+    )
+    (tmp_path / "pyproject.toml").write_text(
+        f'[project]\nname = "production-engineering-agent"\nversion = "{version}"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "src/prodeng").mkdir(parents=True)
+    (tmp_path / "src/prodeng/__init__.py").write_text(
+        f'__version__ = "{version}"\n', encoding="utf-8"
+    )
+    for source in sorted((ROOT / "plugins/prodeng/skills").glob("*/SKILL.md")):
+        relative = source.relative_to(ROOT)
+        target = tmp_path / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f"---\nversion: {version}\n---\n", encoding="utf-8")
+    (tmp_path / "uv.lock").write_text(
+        f'[[package]]\nname = "production-engineering-agent"\nversion = "{version}"\n',
+        encoding="utf-8",
+    )
+
+    result = subprocess.run(
+        [sys.executable, "scripts/bump_version.py", "--set", "2.5.0", "--root", str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert '__version__ = "2.5.0"' in (tmp_path / "src/prodeng/__init__.py").read_text(
+        encoding="utf-8"
+    )
+
+
 def test_metadata_verification_binds_workflow_tag_and_commit(
     monkeypatch: pytest.MonkeyPatch, plugin: Path, tmp_path: Path
 ) -> None:
