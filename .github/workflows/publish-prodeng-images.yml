@@ -202,7 +202,6 @@ jobs:
           # cwd, which races the same way. TRIVY_CACHE_DIR env does NOT
           # override the action's cache-dir input.
           cache-dir: ${{ runner.temp }}/trivy-cache
-          version: v0.76.2
           scanners: vuln,secret,misconfig
           severity: CRITICAL,HIGH
           ignore-unfixed: true
@@ -227,6 +226,7 @@ jobs:
             with:
               # The job pre-warms this cache; restoring the date-keyed cache over it fails.
               cache: false
+              skip-setup-trivy: true
               scan-type: image
               scan-ref: ${{ steps.scan-ref.outputs.ref }}
               # Private cache dir: this leg runs inside a parallel group,
@@ -234,13 +234,11 @@ jobs:
               # share the DB with other legs and corrupt db/metadata.json
               # on concurrent writes.
               cache-dir: ${{ runner.temp }}/trivy-tools-json
-              version: v0.76.2
               scanners: vuln,secret,misconfig,license
               ignore-unfixed: false
               exit-code: '0'
               format: json
               output: trivy-image.json
-              skip-setup-trivy: true
           - name: Generate tools SPDX SBOM
             uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
             env:
