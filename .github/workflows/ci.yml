@@ -92,7 +92,7 @@ jobs:
           # The digest-pin merge path is exercised only on main after
           # merge; flag its script, lock, and workflow inputs so the
           # pin-pr-tests job gates them on the stub tests.
-          if grep -Eq '^(scripts/publish_image_pin_pr\.sh|scripts/digest_lock_sweep\.sh|scripts/update_image_digest_lock\.py|scripts/print_locked_image\.py|scripts/pull_locked_image\.py|scripts/run_in_locked_image\.py|docker/image-digests\.json|plugins/prodeng/skills/prodeng-workflow/tools-image\.json|\.github/workflows/publish-prodeng-images\.yml|\.github/workflows/digest-lock-sweep\.yml|\.github/workflows/locked-image-check\.yml|tests/test_publish_image_pin_pr\.py|tests/test_image_digest_lock\.py|tests/test_digest_lock_sweep\.py)$' "$RUNNER_TEMP/changed-files"; then
+          if grep -Eq '^(scripts/update_image_digest_lock\.py|scripts/print_locked_image\.py|scripts/pull_locked_image\.py|scripts/run_in_locked_image\.py|docker/image-digests\.json|plugins/prodeng/skills/prodeng-workflow/tools-image\.json|\.github/workflows/publish-prodeng-images\.yml|\.github/workflows/locked-image-check\.yml|tests/test_image_digest_lock\.py)$' "$RUNNER_TEMP/changed-files"; then
             echo "pin_script=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -148,9 +148,7 @@ jobs:
       - name: Test pin-PR and image-lock logic
         run: >-
           uv run pytest
-          tests/test_publish_image_pin_pr.py
           tests/test_image_digest_lock.py
-          tests/test_digest_lock_sweep.py
           -q
 
   verify:
@@ -340,3 +338,26 @@ jobs:
         run: uv sync --locked --group sdk-check
       - name: Check plugin loads via SDK
         run: uv run --group sdk-check python scripts/check_plugin_load.py
+
+  release-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+          disable-telemetry: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.14"
+          cache-suffix: release-policy
+      - name: Sync dependencies
+        run: uv sync --locked
+      - name: Check release policy
+        run: |
+          shellcheck scripts/validate_release.sh
+          uv run pytest tests/test_release_policy.py -q

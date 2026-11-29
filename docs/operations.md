@@ -1,5 +1,71 @@
 # Operations
 
+## Release process
+
+Set up the `production` environment with at least one required reviewer,
+administrator bypass disabled, and exactly one deployment policy: tag
+`v*` (no branch policies).
+
+1. Check that `git ls-remote --exit-code --tags origin refs/tags/vX.Y.Z` returns
+   status 2 (no matching tag), then merge the version update through a PR.
+2. Wait for the main-branch publisher to pass all image gates and attest the
+   candidate. Push an unsigned `vX.Y.Z` tag on the verified main commit.
+3. After CI and installation smoke pass, approve the `production` deployment.
+   Publication rechecks the policy and the exact digest, refuses an existing
+   Release (including a draft), and never creates or moves the Git tag.
+4. Install from that Git tag as before. The launcher needs a recent GitHub CLI
+   (`gh`) and network access to verify the per-version Release metadata and
+   resolve the immutable `prodeng-tools` digest. The development lock is not a
+   fallback for tags that require versioned metadata.
+
+Default-branch installs, exact tag checkouts awaiting publication, and
+legacy releases can use the checked-in lock
+when both assets are absent and the version tag either lacks the verifier
+or has no public Release yet. Once a public Release exists for a tag
+containing the verifier, both assets are required. An exact tag checkout
+also requires the signed source commit to match its local HEAD. A partial upload,
+malformed metadata, failed signature, or network error stops execution
+rather than falling back. Neither path resolves a mutable `:latest` tag.
+
+Run the plugin launcher's `prewarm` command with Docker, network access, and
+a GitHub CLI that provides `gh attestation trusted-root`. It verifies the Release
+assets and pulls the immutable digest. Later commands can verify the cached
+signed assets with the cached GitHub trust roots and use the local image offline.
+Keep `gh` installed. To fetch and verify fresh metadata, remove the version's
+archive under `~/.cache/vibebb/verified-releases/VibeBB/production-engineering-agent/` and run `prewarm` online. A bad cache fails closed.
+
+The release job publishes the immutable version tag and signed GitHub Release.
+A separate protected job verifies the public metadata before moving `:latest`.
+If verification or promotion fails, use **Re-run failed jobs** on that run
+(or rerun **Verify published Release and promote latest** only). Approve its
+`production` deployment if prompted. Do not rerun successful publication:
+it refuses to modify the existing Release. A retry will not move `:latest`
+back to an older tag once GitHub designates a newer Release as latest.
+
+With a recent `gh` and a local checkout of the published tag, you can also
+diagnose verification without changing GitHub or GHCR:
+
+```bash
+PYTHONPATH=plugins/prodeng/scripts python3 - <<'PY'
+import subprocess
+from pathlib import Path
+
+from prodeng_release_image import IMAGE, resolve
+
+metadata = resolve(Path("plugins/prodeng/.plugin/plugin.json"))
+commit = subprocess.check_output(
+    ["git", "rev-parse", "HEAD"], encoding="utf-8"
+).strip()
+if metadata.commit != commit:
+    raise SystemExit("published metadata does not match the checked-out tag")
+print(f"{IMAGE}@{metadata.digest}")
+PY
+```
+
+Compare the printed digest with the candidate recorded by the release job.
+If verification still fails or the digest differs, leave that Release
+untouched and publish a fix on a new version tag.
+
 For the complete guide map, see [Documentation](README.md). This page
 retains the image, launcher, release, and troubleshooting procedures; the
 new [Development](development.md) and [Commands](commands.md) guides cover
@@ -324,33 +390,14 @@ publishes the package/plugin release after verification.
 
 ## CI runner network auditing
 
-CI and image-publishing jobs use `step-security/harden-runner` in audit-only mode. It observes network egress without blocking requests; per-run insights are available in the GitHub Actions job summary. The digest-lock sweep is the exception: it only talks to the GitHub API, so it runs `egress-policy: block` restricted to `api.github.com` and `github.com`.
+CI and image-publishing jobs use `step-security/harden-runner` in audit-only
+mode. It observes network egress without blocking requests; per-run insights
+are available in the GitHub Actions job summary.
 
 ## Repository settings prerequisites
 
 These properties are enforced by repository settings, not workflow YAML;
 they are recorded here so they survive repository migrations.
-
-- **Dependency graph:** `actions/dependency-review-action` fails with
-  "Dependency review is not supported on this repository" until
-  Settings → Code security → Dependency graph is enabled.
-- **Actions creating pull requests:** the digest-lock and version-bump bot
-  pull requests need Settings → Actions → General → "Allow GitHub Actions
-  to create and approve pull requests".
-- **Required review / code owners:** Require code-owner review in the
-  `main` ruleset. `.github/CODEOWNERS` assigns `@uist1idrju3i` to
-  `/.github/` (including workflows and CODEOWNERS itself),
-  `/scripts/release_bump.sh`, `/scripts/publish_image_pin_pr.sh`, `docker/`,
-  and `plugins/prodeng/`. Bot digest-lock and version-bump PRs that touch
-  owned paths wait for manual approval from that owner. The owner's bypass
-  applies only to pull requests; bots have no bypass.
-- **Branch protection:** Scorecard reports partial branch protection; the
-  required-check ruleset is the enforcement point for every merge path
-  above.
-
-## Digest-lock PR verification
-
-The lock PR's own `pull_request` runs are the single CI path — dispatched runs never satisfy required checks — so the publisher only approves the `action_required` runs and polls the authoritative required-check set for up to 15 minutes. Non-required failures do not block publishing; a concluded required-check failure or a PR closed without merge fails the job. A PR merged externally triggers the post-merge main workflows without waiting for their results. If required checks remain pending at the deadline, the publisher arms squash auto-merge with branch deletion and exits successfully so branch protection can complete the merge; the digest-lock sweep (`scripts/digest_lock_sweep.sh`, driven by `digest-lock-sweep.yml` under a blocking egress policy) dispatches the post-merge verification on main once the armed merge lands, or when it finds a recent lock merge with no `ci.yml` dispatch since. Post-merge `ci.yml` dispatches pass `-f docker_changed=locked` so the verification run exercises the merged pin through the locked-image path instead of rebuilding the tools image off an empty `github.event.before`.
 
 SPDX generation prefers the GHCR registry source, writes temporary data under
 the runner's temporary directory, and disables file metadata. The publisher
@@ -385,23 +432,6 @@ failure — the leg does not silently revert to advisory.
 ## Settings-level posture (recorded decisions)
 
 Configure the following in repository Settings rather than in workflows:
-
-- Auto-merge waits for required checks and any required code-owner
-  approval. See [repository settings prerequisites](#repository-settings-prerequisites)
-  for the owned paths and review policy.
-- The Dependency graph must stay enabled for `dependency-review.yml` to
-  evaluate pull requests.
-- `release.yml` is dispatch-only; run it once with `dry_run=true` before
-  the first real release to rehearse bump, verify, and install-smoke
-  without creating a GitHub release. The bump state machine lives in
-  `scripts/release_bump.sh` (the workflow step is a thin wrapper) and is
-  covered by `tests/test_release_bump.py`, which rehearses it with stubbed
-  `gh`/`git` executables.
-- `publish-prodeng-images.yml` accepts a `dry_run` dispatch input that
-  loads the built image into the local daemon and runs the full gate
-  chain (Trivy scans, SBOM chain, measurement, container smoke) against
-  it, while push, `:latest` promotion, attestations, the code-scanning
-  SARIF upload, and the digest-lock PR are skipped.
 
 
 - 2026-11-21: Dependency sweep. sdk/tools `==1.62.0` -> `==1.63.1`, uv `==0.13.8`
