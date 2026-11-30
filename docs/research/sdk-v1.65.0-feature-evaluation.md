@@ -74,9 +74,10 @@ feature is promoted into plugin code without a separate scoped change and tests.
 - Agent/profile least-privilege settings are unchanged; conversation-scoped
   secret grants remain explicit runtime user actions.
 - `docker/image-digests.json` and plugin `tools-image.json` are checked-in
-  development pins in this repository. They remain unchanged because this sweep
-  does not rebuild or publish a new image; publisher-generated per-version
-  release metadata is separate.
+  development pins in this repository. They remain unchanged in this PR because this sweep does not alter the
+  tools-image inputs. After merge, the publisher still builds and pushes a
+  SHA-tagged candidate; stable per-version promotion remains a separate
+  approved release.
 
 ## Hypothesis adoption detail
 
