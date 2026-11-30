@@ -1,7 +1,7 @@
 ---
 name: prodeng-contract-rules
 description: Path-scoped validation rules for authored production-engineering contract files.
-version: 1.2.0
+version: 1.2.1
 license: BSD-3-Clause
 paths:
   - "**/*.prodeng.json"
