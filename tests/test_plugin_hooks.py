@@ -47,6 +47,9 @@ def test_generated_output_and_request_are_protected_but_response_is_not() -> Non
     assert _attempt_write("out/beacon/ux-report.json").returncode == 0
     assert _attempt_write("out/circuit/board.kicad_sch").returncode == 0
     assert _attempt_write("wire/out/design-report.json").returncode == 0
+    assert _attempt_write("wire/out/manifest.json").returncode == 0
+    assert _attempt_write("out/firmware/control-plan.csv").returncode == 2
+    assert _attempt_write("build/manifest.json").returncode == 2
 
 
 def test_doctor_accepts_warn_flag() -> None:

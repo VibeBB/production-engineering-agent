@@ -12,10 +12,16 @@ PLUGIN_ROOT = Path(__file__).resolve().parents[2]
 
 def main() -> int:
     launcher = PLUGIN_ROOT / "scripts" / "prodeng_launcher.py"
-    return subprocess.run(
-        [sys.executable, str(launcher), "doctor", "--warn"],
+    result = subprocess.run(
+        [sys.executable, str(launcher), "doctor"],
         check=False,
-    ).returncode
+    )
+    if result.returncode != 0:
+        print(
+            f"prodeng doctor warning: exited with status {result.returncode}",
+            file=sys.stderr,
+        )
+    return 0
 
 
 if __name__ == "__main__":

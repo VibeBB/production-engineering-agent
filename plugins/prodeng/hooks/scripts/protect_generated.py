@@ -25,6 +25,8 @@ ARTIFACT_SUFFIXES = (".prodeng-request.json", ".ux-response.json", ".bard-song.j
 ARTIFACT_NAMES = (
     "prodeng-report.json",
     "prodeng-report.md",
+    "manifest.json",
+    "provenance.json",
 )
 RECORD_NAMES = frozenset(
     {
@@ -78,6 +80,11 @@ SISTER_ARTIFACT_SUFFIXES = (
     ".drawio",
     ".drawio.svg",
     ".drawio_lint.json",
+    ".kicad_sch",
+    ".kicad_pcb",
+    ".kicad_pro",
+    ".kicad_sym",
+    ".kicad_mod",
 )
 WRITE_TOOLS = {"file_editor", "apply_patch"}
 VIEW_ACTIONS = {"view", "read", "undo_edit"}
@@ -136,8 +143,6 @@ def _is_sister_output(parts: list[str], base: str) -> bool:
             continue
         if index > 0 and parts[index - 1] in SISTER_DOMAINS:
             return True
-        if index + 1 < len(parts) and parts[index + 1] in SISTER_DOMAINS:
-            return True
     return False
 
 
@@ -147,7 +152,9 @@ def _is_protected(value: str) -> bool:
     base = parts[-1] if parts else ""
     if base in RECORD_NAMES and parts[-3:-1] == ["observations", "prodeng"]:
         return True
-    if ("out" in parts and not _is_sister_output(parts, base)) or base in ARTIFACT_NAMES:
+    if _is_sister_output(parts, base):
+        return False
+    if "out" in parts or base in ARTIFACT_NAMES:
         return True
     return base.endswith(ARTIFACT_SUFFIXES)
 
