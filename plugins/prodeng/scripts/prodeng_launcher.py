@@ -511,7 +511,8 @@ def main() -> int:
     if argv[0] in _MODULES:
         inner = ["python", "-m", _MODULES[argv[0]], *argv[1:]]
     else:
-        inner = ["python", "-m", "prodeng.cli", *argv]
+        cli_args = [arg for arg in argv if arg != "--warn"] if argv[0] == "doctor" else argv
+        inner = ["python", "-m", "prodeng.cli", *cli_args]
     os.execvp("docker", _docker_argv(image, source, inner))
     return 0
 
