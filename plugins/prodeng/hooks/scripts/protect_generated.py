@@ -23,18 +23,61 @@ from typing import Any, cast
 
 ARTIFACT_SUFFIXES = (".prodeng-request.json", ".ux-response.json", ".bard-song.json")
 ARTIFACT_NAMES = (
-    "manifest.json",
-    "provenance.json",
     "prodeng-report.json",
     "prodeng-report.md",
-    "decisions.jsonl",
-    "impressions.jsonl",
-    "vision-reviews.jsonl",
-    "reconciles.jsonl",
-    "insights.jsonl",
-    "reads.jsonl",
-    "song-receipts.jsonl",
-    "records-status.json",
+)
+RECORD_NAMES = frozenset(
+    {
+        "decisions.jsonl",
+        "impressions.jsonl",
+        "vision-reviews.jsonl",
+        "reconciles.jsonl",
+        "insights.jsonl",
+        "reads.jsonl",
+        "song-receipts.jsonl",
+        "records-status.json",
+    }
+)
+SISTER_DOMAINS = frozenset(
+    {
+        "ux",
+        "circuit",
+        "mech",
+        "wire",
+        "fpga",
+        "firmware",
+        "sim",
+        "dashboard",
+        "doc",
+        "bard",
+    }
+)
+SISTER_ARTIFACT_NAMES = frozenset(
+    {
+        "ux-report.json",
+        "ux-report.md",
+        "sim-report.json",
+        "sim-report.md",
+        "dash-manifest.json",
+        "design-report.json",
+        "design-report.md",
+    }
+)
+SISTER_ARTIFACT_SUFFIXES = (
+    ".cmf.md",
+    ".puml",
+    ".mmd",
+    ".scxml",
+    ".xstate.json",
+    ".odi.csv",
+    ".stories.json",
+    ".dash-report.json",
+    ".dash-report.md",
+    ".dash-protocol.h",
+    ".dash-protocol.json",
+    ".drawio",
+    ".drawio.svg",
+    ".drawio_lint.json",
 )
 WRITE_TOOLS = {"file_editor", "apply_patch"}
 VIEW_ACTIONS = {"view", "read", "undo_edit"}
@@ -85,10 +128,26 @@ def _path_values(tool_input: dict[str, Any]) -> list[str]:
     return values
 
 
+def _is_sister_output(parts: list[str], base: str) -> bool:
+    if base in SISTER_ARTIFACT_NAMES or base.endswith(SISTER_ARTIFACT_SUFFIXES):
+        return True
+    for index, part in enumerate(parts):
+        if part != "out":
+            continue
+        if index > 0 and parts[index - 1] in SISTER_DOMAINS:
+            return True
+        if index + 1 < len(parts) and parts[index + 1] in SISTER_DOMAINS:
+            return True
+    return False
+
+
 def _is_protected(value: str) -> bool:
     normalized = value.replace("\\", "/").lower()
-    base = normalized.rsplit("/", 1)[-1]
-    if "out" in normalized.strip("/").split("/") or base in ARTIFACT_NAMES:
+    parts = [part for part in normalized.strip("/").split("/") if part not in ("", ".")]
+    base = parts[-1] if parts else ""
+    if base in RECORD_NAMES and parts[-3:-1] == ["observations", "prodeng"]:
+        return True
+    if ("out" in parts and not _is_sister_output(parts, base)) or base in ARTIFACT_NAMES:
         return True
     return base.endswith(ARTIFACT_SUFFIXES)
 

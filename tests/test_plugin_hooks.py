@@ -43,6 +43,16 @@ def test_generated_output_and_request_are_protected_but_response_is_not() -> Non
     assert _attempt_write("observations/prodeng/vision-reviews.jsonl").returncode == 2
     assert _attempt_write("observations/prodeng/records-status.json").returncode == 2
     assert _attempt_write("kettle.prodeng-response.json").returncode == 0
+    assert _attempt_write("observations/ux/decisions.jsonl").returncode == 0
+    assert _attempt_write("out/beacon/ux-report.json").returncode == 0
+    assert _attempt_write("out/circuit/board.kicad_sch").returncode == 0
+    assert _attempt_write("wire/out/design-report.json").returncode == 0
+
+
+def test_doctor_accepts_warn_flag() -> None:
+    from prodeng.cli import main
+
+    assert main(["doctor", "--warn"]) == 0
 
 
 def test_review_agent_has_view_only_visual_hooks() -> None:
