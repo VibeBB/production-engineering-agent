@@ -51,6 +51,17 @@ def test_generated_output_and_request_are_protected_but_response_is_not() -> Non
     assert _attempt_write("out/firmware/control-plan.csv").returncode == 2
     assert _attempt_write("build/manifest.json").returncode == 2
 
+    mkdir_res = subprocess.run(
+        [sys.executable, str(HOOK)],
+        input=json.dumps(
+            {"tool_name": "terminal", "tool_input": {"command": "mkdir -p out/beacon"}}
+        ),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert mkdir_res.returncode == 0
+
 
 def test_doctor_accepts_warn_flag() -> None:
     from prodeng.cli import main

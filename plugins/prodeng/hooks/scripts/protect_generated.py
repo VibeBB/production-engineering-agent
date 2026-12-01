@@ -107,7 +107,6 @@ ANY_OPERAND_WRITES = {
     "rm",
     "rmdir",
     "touch",
-    "mkdir",
     "chmod",
     "chown",
     "chgrp",
