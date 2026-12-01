@@ -279,6 +279,7 @@ def parser() -> argparse.ArgumentParser:
     sub = root.add_subparsers(dest="command", required=True)
 
     doctor = sub.add_parser("doctor")
+    doctor.add_argument("--warn", action="store_true")
     doctor.set_defaults(func=_cmd_doctor)
 
     validate = sub.add_parser("validate")

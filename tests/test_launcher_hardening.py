@@ -159,6 +159,7 @@ def test_container_user_rootless(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert launcher._container_user() == "0:0"
     argv = launcher._docker_argv("prodeng-tools:test", None, ["python", "-m", "prodeng.cli"])
+    assert "--init" in argv
     assert argv[argv.index("--user") + 1] == "0:0"
     monkeypatch.setattr(launcher, "_docker_info_security_options", lambda: None)
     assert launcher._container_user() == f"{os.getuid()}:{os.getgid()}"
