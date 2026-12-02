@@ -56,6 +56,13 @@ def test_generated_outputs_and_owned_liaison_response_are_protected(tmp_path: Pa
         == 0
     )
     assert _attempt_write("out/product/control-plan.csv").returncode == 2
+    for path in (
+        "out/product/inspection-plan.json",
+        "out/product/factory-test-spec.json",
+        "out/product/renders/work-instruction-OP01-p2.png",
+    ):
+        assert _attempt_write(path, root=tmp_path).returncode == 2
+        assert _attempt_write(path, action="view", root=tmp_path).returncode == 0
     assert _attempt_write("kettle.prodeng-request.json").returncode == 2
     assert _attempt_write("liaison/request.ux-response.json", root=tmp_path).returncode == 2
     assert _attempt_write("observations/prodeng/decisions.jsonl").returncode == 2

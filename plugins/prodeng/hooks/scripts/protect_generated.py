@@ -39,6 +39,12 @@ PRODENG_OUTPUTS = {
     "pfmea.png",
     "line-balance.png",
     "work-instruction.png",
+    "inspection-plan.json",
+    "sampling-plans.json",
+    "boundary-vectors.json",
+    "factory-test-spec.json",
+    "factory-test-spec.md",
+    "factory-test-spec.png",
 }
 RECORD_NAMES = frozenset(
     {
@@ -155,6 +161,8 @@ def _is_protected(value: str, root: Path) -> bool:
         directory = (root / Path(value.replace("\\", "/"))).parent
         return "prodeng" in parts[:-1] or (directory / "prodeng-report.json").is_file()
     if base in PRODENG_OUTPUTS or base in ARTIFACT_NAMES:
+        return True
+    if base.startswith("work-instruction-") and base.endswith(".png"):
         return True
     return base.endswith(ARTIFACT_SUFFIXES)
 
