@@ -20,10 +20,13 @@ REVIEW_AGENT = (
 )
 
 
-def _attempt_write(path: str) -> subprocess.CompletedProcess[str]:
+def _attempt_write(
+    path: str, *, action: str = "write", root: Path | None = None
+) -> subprocess.CompletedProcess[str]:
     payload = {
+        "working_dir": str(root) if root is not None else None,
         "tool_name": "file_editor",
-        "tool_input": {"command": "write", "path": path, "content": "generated"},
+        "tool_input": {"command": action, "path": path, "content": "generated"},
     }
     return subprocess.run(
         [sys.executable, str(HOOK)],
@@ -34,10 +37,34 @@ def _attempt_write(path: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_generated_output_and_request_are_protected_but_response_is_not() -> None:
+def test_generated_outputs_and_owned_liaison_response_are_protected(tmp_path: Path) -> None:
+    liaison = tmp_path / "liaison"
+    liaison.mkdir()
+    for identifier, owner in (("request", "prodeng"), ("sister", "sim")):
+        (liaison / f"{identifier}.ux-request.json").write_text(
+            json.dumps({"target_agent": owner}), encoding="utf-8"
+        )
+    for action in ("view", "write"):
+        assert (
+            _attempt_write(
+                "liaison/sister.ux-response.json", action=action, root=tmp_path
+            ).returncode
+            == 0
+        )
+    assert (
+        _attempt_write("liaison/request.ux-response.json", action="view", root=tmp_path).returncode
+        == 0
+    )
     assert _attempt_write("out/product/control-plan.csv").returncode == 2
+    for path in (
+        "out/product/inspection-plan.json",
+        "out/product/factory-test-spec.json",
+        "out/product/renders/work-instruction-OP01-p2.png",
+    ):
+        assert _attempt_write(path, root=tmp_path).returncode == 2
+        assert _attempt_write(path, action="view", root=tmp_path).returncode == 0
     assert _attempt_write("kettle.prodeng-request.json").returncode == 2
-    assert _attempt_write("liaison/request.ux-response.json").returncode == 2
+    assert _attempt_write("liaison/request.ux-response.json", root=tmp_path).returncode == 2
     assert _attempt_write("observations/prodeng/decisions.jsonl").returncode == 2
     assert _attempt_write("observations/prodeng/impressions.jsonl").returncode == 2
     assert _attempt_write("observations/prodeng/vision-reviews.jsonl").returncode == 2
@@ -49,7 +76,7 @@ def test_generated_output_and_request_are_protected_but_response_is_not() -> Non
     assert _attempt_write("wire/out/design-report.json").returncode == 0
     assert _attempt_write("wire/out/manifest.json").returncode == 0
     assert _attempt_write("out/firmware/control-plan.csv").returncode == 2
-    assert _attempt_write("build/manifest.json").returncode == 2
+    assert _attempt_write("build/manifest.json").returncode == 0
 
     mkdir_res = subprocess.run(
         [sys.executable, str(HOOK)],

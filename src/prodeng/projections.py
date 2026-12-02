@@ -511,11 +511,11 @@ def write_provenance(contract: ProdengContract, out_dir: Path) -> Path:
     return path
 
 
-def _write_envelopes(artifacts: list[Path], contract_path: Path) -> None:
+def _write_envelopes(artifacts: list[Path], contract_path: Path, root: Path | None) -> None:
     """Envelope v3 sidecars for sister-facing outputs; a broken decision log refuses."""
     for artifact in artifacts:
         try:
-            write_envelope(artifact, "prodeng", [contract_path], workspace_root())
+            write_envelope(artifact, "prodeng", [contract_path], root or workspace_root())
         except ValueError:
             for stale in artifacts:
                 sidecar_path(stale).unlink(missing_ok=True)
@@ -528,6 +528,8 @@ def write_projections(
     out_dir: Path,
     contract_dir: Path | None = None,
     contract_path: Path | None = None,
+    *,
+    root: Path | None = None,
 ) -> dict[str, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     extra: dict[str, Path] = {}
@@ -547,7 +549,7 @@ def write_projections(
     _write_ftm(contract, out_dir)
     provenance_path = write_provenance(contract, out_dir)
     if contract_path is not None:
-        _write_envelopes([out_dir / "factory-test-spec.json", *extra.values()], contract_path)
+        _write_envelopes([out_dir / "factory-test-spec.json", *extra.values()], contract_path, root)
     _write_manifest(contract, out_dir, name)
     return {
         "control_plan": control_path,

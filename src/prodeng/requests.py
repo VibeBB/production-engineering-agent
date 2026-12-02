@@ -282,9 +282,15 @@ def derive_requests(
     return derived
 
 
-def write_request(request: ProdengRequest, out_dir: Path, name: str) -> Path:
+def write_request(
+    request: ProdengRequest, out_dir: Path, name: str, *, root: Path | None = None
+) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{name}.prodeng-request.json"
+    if root is not None:
+        from .workspace import workspace_path
+
+        path = workspace_path(path, root)
     path.write_text(
         json.dumps(request.model_dump(mode="json"), indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
@@ -297,6 +303,8 @@ def write_requests(
     gate_report: GateReport,
     out_dir: Path,
     contract_path: Path,
+    *,
+    root: Path | None = None,
 ) -> list[Path]:
     inputs = [
         RequestInput(path=contract_path.name, sha256=sha256_file(contract_path)),
@@ -306,7 +314,7 @@ def write_requests(
     paths: list[Path] = []
     for request in derive_requests(contract, gate_report, inputs):
         stem = f"{contract.product.name}-{request.target_agent}-{request.topic}"
-        paths.append(write_request(request, out_dir, stem))
+        paths.append(write_request(request, out_dir, stem, root=root))
     stale_document = out_dir / (
         f"{contract.product.name}-document-work-instructions.prodeng-request.json"
     )
