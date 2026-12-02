@@ -232,10 +232,8 @@ def test_request_and_response_models_are_strict_and_timezone_aware(tmp_path: Pat
     request = UxRequestV2.model_validate_json(json.dumps(high_risk))
     assert request.id == "high-risk"
 
-    with pytest.raises(ValidationError, match="job id"):
-        UxRequestV2.model_validate_json(
-            json.dumps(high_risk | {"rationale": "A high-risk request without a job citation."})
-        )
+    with pytest.raises(ValidationError, match="non-blank rationale"):
+        UxRequestV2.model_validate_json(json.dumps(high_risk | {"rationale": " "}))
     with pytest.raises(ValidationError, match="timezone"):
         UxRequestV2.model_validate_json(
             json.dumps(high_risk | {"created_at": "2026-02-02T00:00:00"})
@@ -271,7 +269,7 @@ def test_inbox_ignores_other_targets_and_reports_malformed_files(tmp_path: Path)
         tmp_path,
         "missing-job",
         risk="high",
-        rationale="The request has no UX job identifier.",
+        rationale=" ",
     )
     (tmp_path / "liaison" / "missing-job.ux-request.json").write_text(
         json.dumps(high_risk), encoding="utf-8"
@@ -403,6 +401,21 @@ def test_directory_input_hash_changes_mark_request_stale(tmp_path: Path) -> None
     stale_requests = after["requests"]
     assert isinstance(stale_requests, list)
     assert stale_requests[0]["state"] == "stale"
+
+
+def test_ux_creator_request_with_no_inputs_can_be_answered(tmp_path: Path) -> None:
+    fixture = (
+        Path(__file__).with_name("fixtures") / "upstream" / "smart-kettle-prodeng.ux-request.json"
+    )
+    liaison = tmp_path / "liaison"
+    liaison.mkdir()
+    shutil.copyfile(fixture, liaison / fixture.name)
+
+    ux_respond({"request": "smart-kettle-prodeng", "status": "accepted"}, tmp_path)
+    response = liaison / "smart-kettle-prodeng.ux-response.json"
+    result = UxResponseV2.model_validate_json(response.read_text(encoding="utf-8"))
+    assert result.status == "accepted"
+    assert result.input_hashes == {}
 
 
 def test_respond_writes_current_hashes_and_rejects_blocked_or_symlink_paths(
@@ -574,13 +587,15 @@ def test_ux_inbox_respond_cli_and_mcp_entrypoints(
     assert main(["ux", "respond", "--json", str(input_json)]) == 0
     assert json.loads(capsys.readouterr().out)["verdict"] == "pass"
 
-    _write_request(tmp_path, "mcp-request")
-    inbox_result = _call_tool("prodeng_ux_inbox", {})
+    selected = tmp_path / "selected"
+    _write_request(selected, "mcp-request")
+    assert _call_tool("prodeng_ux_inbox", {}).is_error
+    inbox_result = _call_tool("prodeng_ux_inbox", {"workspace": str(selected)})
     assert inbox_result.is_error is False
     assert any(item["id"] == "mcp-request" for item in _tool_json(inbox_result)["requests"])
     respond_result = _call_tool(
         "prodeng_ux_respond",
-        {"request": "mcp-request", "status": "accepted"},
+        {"request": "mcp-request", "status": "accepted", "workspace": str(selected)},
     )
     assert respond_result.is_error is False
     assert _tool_json(respond_result)["response"]["request"] == "mcp-request"
@@ -590,4 +605,10 @@ def test_ux_inbox_respond_cli_and_mcp_entrypoints(
     assert tools["prodeng_ux_inbox"].annotations.read_only_hint is True
     assert tools["prodeng_ux_respond"].annotations is not None
     assert tools["prodeng_ux_respond"].annotations.read_only_hint is False
-    assert tools["prodeng_ux_respond"].input_schema == UxRespondInput.model_json_schema()
+    expected = UxRespondInput.model_json_schema()
+    assert tools["prodeng_ux_respond"].input_schema["required"] == [
+        *expected["required"],
+        "workspace",
+    ]
+    assert (selected / "liaison/mcp-request.ux-response.json").is_file()
+    assert not (tmp_path / "liaison/mcp-request.ux-response.json").exists()

@@ -47,7 +47,7 @@ from .requests import write_requests
 from .responses import liaison_status
 from .sampling import LEVELS, sampling_plan
 from .ux_liaison import UxRespondInput, ux_inbox, ux_respond
-from .workspace import workspace_path
+from .workspace import reject_symlinks, workspace_path
 
 _SCHEMAS: dict[str, dict[str, Any]] = {
     "prodeng_record_decision": DecisionInput.model_json_schema(),
@@ -259,12 +259,39 @@ _WRITE_TOOLS = {
 }
 
 
+def _scoped_tool(name: str) -> bool:
+    return name in _WRITE_TOOLS or name.startswith(("prodeng_record", "prodeng_ux_"))
+
+
+def _workspace_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **schema,
+        "properties": {
+            **schema.get("properties", {}),
+            "workspace": {
+                "type": "string",
+                "description": "Absolute path of the selected conversation workspace.",
+            },
+        },
+        "required": [*schema.get("required", []), "workspace"],
+    }
+
+
+def _selected_workspace(value: object) -> Path:
+    if not isinstance(value, str) or not Path(value).is_absolute():
+        raise ValueError("workspace must be the absolute path of the conversation workspace")
+    root = workspace_path(value)
+    if not root.is_dir():
+        raise ValueError("workspace must be an existing directory")
+    return root
+
+
 def tool_specs() -> list[types.Tool]:
     return [
         types.Tool(
             name=name,
             description=_TOOL_DESCRIPTIONS[name],
-            input_schema=schema,
+            input_schema=_workspace_schema(schema) if _scoped_tool(name) else schema,
             annotations=types.ToolAnnotations(
                 title=name,
                 read_only_hint=name not in _WRITE_TOOLS,
@@ -293,7 +320,7 @@ def image_content(path: Path) -> types.ImageContent | None:
     )
 
 
-def _workspace_arguments(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+def _workspace_arguments(name: str, arguments: dict[str, Any], root: Path | None) -> dict[str, Any]:
     schema = _SCHEMAS.get(name)
     required_paths: set[str] = set()
     if schema is not None:
@@ -310,14 +337,16 @@ def _workspace_arguments(name: str, arguments: dict[str, Any]) -> dict[str, Any]
         if isinstance(value, list):
             values = cast(list[Any], value)
             normalized[key] = [
-                _workspace_path_argument(key, item, required_paths) for item in values
+                _workspace_path_argument(key, item, required_paths, root) for item in values
             ]
         else:
-            normalized[key] = _workspace_path_argument(key, value, required_paths)
+            normalized[key] = _workspace_path_argument(key, value, required_paths, root)
     return normalized
 
 
-def _workspace_path_argument(key: str, value: Any, required_paths: set[str]) -> Any:
+def _workspace_path_argument(
+    key: str, value: Any, required_paths: set[str], root: Path | None
+) -> Any:
     if value is None:
         if key in required_paths:
             raise ValueError(f"'{key}' must be a non-empty path")
@@ -328,36 +357,41 @@ def _workspace_path_argument(key: str, value: Any, required_paths: set[str]) -> 
         if key in required_paths:
             raise ValueError(f"'{key}' must be a non-empty path")
         return value
-    return str(workspace_path(value))
+    return str(workspace_path(value, root))
 
 
 async def dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, object]:
+    root = None
+    if _scoped_tool(name):
+        arguments = arguments.copy()
+        root = _selected_workspace(arguments.pop("workspace", None))
+    arguments = _workspace_arguments(name, arguments, root)
     if name == "prodeng_doctor":
         return run_doctor()
     if name == "prodeng_record_decision":
-        return record_decision(arguments)
+        return record_decision(arguments, root)
     if name == "prodeng_record_impression":
-        return record_impression(arguments)
+        return record_impression(arguments, root)
     if name == "prodeng_record_vision_review":
-        return record_vision_review(arguments)
+        return record_vision_review(arguments, root)
     if name == "prodeng_records_status":
-        return records_summary()
+        return records_summary(root)
     if name == "prodeng_record_reconcile":
-        return record_reconcile(arguments)
+        return record_reconcile(arguments, root)
     if name == "prodeng_record_insight":
-        return record_insight(arguments)
+        return record_insight(arguments, root)
     if name == "prodeng_record_song_receipt":
-        return record_song_receipt(arguments)
+        return record_song_receipt(arguments, root)
     if name == "prodeng_record_read":
-        return record_read(arguments)
+        return record_read(arguments, root)
     if name == "prodeng_records_digest":
-        return records_digest()
+        return records_digest(root)
     if name == "prodeng_records_search":
-        return records_search(arguments)
+        return records_search(arguments, root)
     if name == "prodeng_ux_inbox":
-        return ux_inbox()
+        return ux_inbox(root)
     if name == "prodeng_ux_respond":
-        return ux_respond(arguments)
+        return ux_respond(arguments, root)
     if name == "prodeng_liaison":
         status = liaison_status(Path(arguments["directory"]))
         return {"verdict": "pass", "stage": "liaison", **status.model_dump(mode="json")}
@@ -404,12 +438,15 @@ async def dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, objec
             if arguments.get("out_dir")
             else _default_out(contract_path, contract.product.name)
         )
+        out_dir = workspace_path(out_dir, root)
+        reject_symlinks(out_dir)
         paths = write_projections(
             contract,
             contract_path.stem.removesuffix(".prodeng"),
             out_dir,
             contract_path.parent,
             contract_path,
+            root=root,
         )
         payload: dict[str, object] = {
             "verdict": "pass",
@@ -418,7 +455,9 @@ async def dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, objec
         }
         if name == "prodeng_author":
             gates = run_gates(contract, contract_path.parent)
-            request_paths = write_requests(contract, gates, contract_path.parent, contract_path)
+            request_paths = write_requests(
+                contract, gates, contract_path.parent, contract_path, root=root
+            )
             render_paths: dict[str, Path] = {}
             render_skipped: str | None = None
             if render_enabled:
@@ -462,6 +501,8 @@ async def dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, objec
             if arguments.get("out_dir")
             else _default_out(contract_path, contract.product.name)
         )
+        out_dir = workspace_path(out_dir, root)
+        reject_symlinks(out_dir)
         paths = render_sheets(contract, out_dir)
         return {
             "verdict": "pass",
@@ -480,7 +521,8 @@ async def dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, objec
             "verdict": "pass",
             "stage": "requests",
             "written": [
-                str(path) for path in write_requests(contract, gates, out_dir, contract_path)
+                str(path)
+                for path in write_requests(contract, gates, out_dir, contract_path, root=root)
             ],
         }
     return {"verdict": "fail", "detail": f"unknown tool {name}"}
@@ -519,7 +561,9 @@ async def call_tool(
         payload: object = {"verdict": "fail", "detail": f"unknown tool {name}"}
     else:
         try:
-            payload = await dispatch_tool(name, _workspace_arguments(name, arguments or {}))
+            if not _scoped_tool(name):
+                arguments = _workspace_arguments(name, arguments, None)
+            payload = await dispatch_tool(name, arguments)
         except Exception as exc:
             payload = {"verdict": "fail", "detail": f"{name} error: {exc}"}
             is_error = True

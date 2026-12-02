@@ -186,7 +186,11 @@ def test_render_tool_returns_inline_images_and_author_can_disable_them(
     contract_path = _contract_copy(tmp_path / "workspace")
     render_result = _mcp_call(
         "prodeng_render",
-        {"contract_path": str(contract_path), "out_dir": str(tmp_path / "render")},
+        {
+            "workspace": str(tmp_path),
+            "contract_path": str(contract_path),
+            "out_dir": str(tmp_path / "render"),
+        },
     )
     assert render_result.is_error is False
     assert isinstance(render_result.content[0], types.TextContent)
@@ -199,6 +203,7 @@ def test_render_tool_returns_inline_images_and_author_can_disable_them(
     author_result = _mcp_call(
         "prodeng_author",
         {
+            "workspace": str(tmp_path),
             "contract_path": str(contract_path),
             "out_dir": str(tmp_path / "author"),
             "render": False,

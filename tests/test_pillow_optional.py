@@ -63,6 +63,7 @@ def test_cli_and_mcp_remain_usable_without_pillow(
         mcp_server,
         "prodeng_author",
         {
+            "workspace": str(workspace),
             "contract_path": str(contract_path),
             "out_dir": str(mcp_author_dir),
             "render": True,
@@ -81,7 +82,7 @@ def test_cli_and_mcp_remain_usable_without_pillow(
     mcp_render = _call_tool(
         mcp_server,
         "prodeng_render",
-        {"contract_path": str(contract_path), "out_dir": str(workspace / "mcp-render")},
+        {"workspace": str(workspace), "contract_path": str(contract_path), "out_dir": "mcp-render"},
     )
     assert mcp_render.is_error is True
     assert unavailable_text in _text(mcp_render)

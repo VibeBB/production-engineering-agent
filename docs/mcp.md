@@ -6,6 +6,10 @@ tools that write or modify workspace files; all tools declare
 Inputs containing workspace paths are resolved and constrained by the
 workspace path helper.
 
+Writing tools and the `prodeng_record_*`, `prodeng_records_*`, and
+`prodeng_ux_*` tools require `workspace`, the absolute path of the selected conversation
+workspace within the tools mount.
+
 | Tool | Access | Input summary | Output |
 | --- | --- | --- | --- |
 | `prodeng_record_decision` | Write | `DecisionInput`: slug ID/stage, question, principles, at least two named options with pros/cons, chosen option, rationale, assumptions, unknowns, risks, revisit trigger, author, and file/reference evidence. | Appends a VRP decision and returns its event reference. |
@@ -15,10 +19,10 @@ workspace path helper.
 | `prodeng_record_insight` | Write | `InsightStatusInput`: target event ID, idea/concern reference, status (`adopted`, `rejected`, `deferred`, `disputed`, `resolved`), rationale, evidence. | Appends an insight lifecycle entry. |
 | `prodeng_record_song_receipt` | Write | `SongReceiptInput`: `liaison/<id>.bard-song.json` path and reflection. | Appends a one-time SHA-pinned song receipt. |
 | `prodeng_record_read` | Write | `ReadInput`: sister plugin and impression event ID, response. | Appends a read receipt for a sister impression. |
-| `prodeng_records_status` | Read | No arguments. | Record counts and last Stop-hook status. |
-| `prodeng_records_digest` | Read | No arguments. | Family digest of recent impressions, open concerns and unread sister records. |
+| `prodeng_records_status` | Read | `workspace`. | Record counts and last Stop-hook status. |
+| `prodeng_records_digest` | Read | `workspace`. | Family digest of recent impressions, open concerns and unread sister records. |
 | `prodeng_records_search` | Read | `query` and optional filters. | Matching family records with event IDs. |
-| `prodeng_ux_inbox` | Read | No arguments. | UX-creator SLP v2 requests for prodeng, states, counts, and malformed-file details. |
+| `prodeng_ux_inbox` | Read | `workspace`. | UX-creator SLP v2 requests for prodeng, states, counts, and malformed-file details. |
 | `prodeng_ux_respond` | Write | `UxRespondInput`: request ID, status/reason, artifact paths, optional gate verdicts and contract path, VRP references, and user questions. | Validates and atomically writes `liaison/<id>.ux-response.json`. |
 | `prodeng_doctor` | Read | No arguments. | Package, Python, and tools-image diagnostics. |
 | `prodeng_validate` | Read | `contract_path`. | Contract validation result and product identity. |
