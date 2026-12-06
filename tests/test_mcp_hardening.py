@@ -55,13 +55,18 @@ def test_records_mcp_tools_have_expected_read_write_hints() -> None:
     assert impression_annotations.read_only_hint is False
     assert review_annotations.read_only_hint is False
     assert status_annotations.read_only_hint is True
-    assert tools["prodeng_record_decision"].input_schema == DecisionInput.model_json_schema()
-    assert (
-        tools["prodeng_record_impression"].input_schema == StageImpressionInput.model_json_schema()
-    )
-    assert (
-        tools["prodeng_record_vision_review"].input_schema == VisionReviewInput.model_json_schema()
-    )
+    for name, model in (
+        ("prodeng_record_decision", DecisionInput),
+        ("prodeng_record_impression", StageImpressionInput),
+        ("prodeng_record_vision_review", VisionReviewInput),
+    ):
+        actual = tools[name].input_schema
+        expected = model.model_json_schema()
+        assert actual["required"] == [*expected["required"], "workspace"]
+        assert actual["properties"]["workspace"]["type"] == "string"
+        assert {k: v for k, v in actual["properties"].items() if k != "workspace"} == expected[
+            "properties"
+        ]
 
 
 def test_render_mcp_tools_are_writable_and_author_renders_by_default() -> None:
@@ -153,3 +158,17 @@ def test_mcp_rejects_symlinked_workspace_component(
 
     assert result.is_error is True
     assert "workspace path contains a symlink" in _text(result)
+
+
+def test_writer_normalizes_paths_within_selected_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    workspace = tmp_path / "selected"
+    workspace.mkdir()
+    args = {"contract_path": "contract.prodeng.json", "out_dir": "../out"}
+    assert "'workspace'" in _text(_call_tool("prodeng_export", args))
+    result = _call_tool("prodeng_export", {**args, "workspace": str(workspace)})
+    assert result.is_error is True
+    assert "outside the workspace" in _text(result)
+    assert not (tmp_path / "out").exists()

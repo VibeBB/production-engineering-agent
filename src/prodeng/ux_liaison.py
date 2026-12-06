@@ -38,12 +38,7 @@ Stage = Literal[
 Risk = Literal["low", "high"]
 ResponseStatus = Literal["accepted", "in_progress", "done", "rejected", "deferred", "needs_info"]
 GateStatus = Literal["pass", "fail", "unknown"]
-_JOB_CITATION = re.compile(
-    r"\b(?:JOB-[A-Za-z0-9_-]+|job[-_:][A-Za-z0-9_-]+|"
-    r"job\s+(?!(?:id|identifier|citation|reference|request|description|title|number)\b)"
-    r"[a-z][a-z0-9_]*)\b",
-    re.IGNORECASE,
-)
+_JOB_ID = re.compile(r"\b[a-z][a-z0-9_]*\b")
 
 
 class _StrictModel(BaseModel):
@@ -73,18 +68,18 @@ class UxRequestV2(_StrictModel):
     stage: Stage
     risk: Risk
     purpose: str = Field(min_length=20)
-    rationale: str
+    rationale: str = ""
     requested_changes: list[NonEmptyString] = Field(min_length=1)
-    inputs: list[UxInput] = Field(min_length=1)
+    inputs: list[UxInput] = Field(default_factory=list[UxInput])
     expected_deliverables: list[NonEmptyString] = Field(min_length=1)
     acceptance: list[NonEmptyString] = Field(min_length=1)
     depends_on: list[Slug] = Field(default_factory=list)
     created_at: AwareDatetime
 
     @model_validator(mode="after")
-    def _high_risk_has_job_citation(self) -> UxRequestV2:
-        if self.risk == "high" and _JOB_CITATION.search(self.rationale) is None:
-            raise ValueError("high-risk requests must cite a UX job id in the rationale")
+    def _high_risk_has_rationale(self) -> UxRequestV2:
+        if self.risk == "high" and not self.rationale.strip():
+            raise ValueError("high-risk requests require a non-blank rationale")
         return self
 
 
@@ -243,7 +238,7 @@ def _validate_declared_job(request: UxRequestV2, root: Path) -> None:
                     if isinstance(job_id, str):
                         declared.add(job_id.lower())
     if declared:
-        rationale_tokens = set(re.findall(r"\b[a-z][a-z0-9_-]*\b", request.rationale.lower()))
+        rationale_tokens = set(_JOB_ID.findall(request.rationale.lower()))
         if not (declared & rationale_tokens):
             raise ValueError("high-risk rationale does not cite a declared UX job id")
 

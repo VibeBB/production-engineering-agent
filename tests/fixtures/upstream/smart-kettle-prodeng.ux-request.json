@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "system": "ux-creator",
+  "id": "smart-kettle-prodeng",
+  "target_agent": "prodeng",
+  "stage": "design",
+  "risk": "high",
+  "purpose": "Confirm assembly readiness for the intended kettle usage.",
+  "rationale": "The design supports keep_warm in everyday use.",
+  "requested_changes": [
+    "Review the keep-warm control assembly."
+  ],
+  "inputs": [],
+  "expected_deliverables": [
+    "Manufacturing handoff report"
+  ],
+  "acceptance": [
+    "Document any remaining evidence gaps."
+  ],
+  "depends_on": [],
+  "created_at": "2026-01-01T00:00:00+00:00"
+}
