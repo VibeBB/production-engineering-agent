@@ -1,7 +1,7 @@
 ---
 name: prodeng-liaison
 description: Answer UX-creator requests and reconcile versioned sibling responses without changing gate verdicts.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 triggers:
   - sibling request
