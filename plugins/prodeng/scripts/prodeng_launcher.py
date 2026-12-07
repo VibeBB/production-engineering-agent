@@ -127,6 +127,13 @@ def _candidates(plugin_root: Path) -> list[Path]:
     return candidates
 
 
+def _checkout_layout(plugin_root: Path) -> bool:
+    repo_root = plugin_root.parents[1]
+    return (repo_root / ".git").exists() and (
+        repo_root / "docker/prodeng-tools.Dockerfile"
+    ).is_file()
+
+
 def resolve_source(plugin_root: Path) -> Path | None:
     for candidate in _candidates(plugin_root):
         try:
@@ -192,9 +199,7 @@ def _lock_entry_ref(lock_path: Path, key: str | None) -> ImagePin | None:
 def _image_from_lock(plugin_root: Path) -> ImagePin | None:
     plugin_json = plugin_root / ".plugin/plugin.json"
     repo_root = plugin_root.parent.parent
-    development = (repo_root / ".git").exists() and (
-        repo_root / "docker/prodeng-tools.Dockerfile"
-    ).is_file()
+    development = _checkout_layout(plugin_root)
     if plugin_json.is_file():
         try:
             image = (
@@ -497,12 +502,13 @@ def _warn_or_die(message: str, module_args: list[str]) -> int:
 
 def _serve_mcp() -> int:
     plugin_root = Path(__file__).resolve().parents[1]
+    source = resolve_source(plugin_root) if _checkout_layout(plugin_root) else None
 
     def command(workspace: Path | None) -> list[str]:
         image = _ensure_image(plugin_root)
         return _docker_argv(
             image,
-            None,
+            source,
             ["python", *workspace_broker.worker_args(_MODULES["mcp_server"])],
             broker=True,
             workspace_path=workspace,
