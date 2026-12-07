@@ -1,7 +1,7 @@
 ---
 name: prodeng-work-instructions
 description: Write safe, traceable production work instructions in the Toyota Training Within Industry Job Instruction format.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - work instruction
