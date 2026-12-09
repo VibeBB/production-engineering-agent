@@ -1,6 +1,6 @@
 {
   "name": "prodeng",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Deterministic production-engineering plans, gates, projections, and sibling requests",
   "author": {
     "name": "VibeBB",

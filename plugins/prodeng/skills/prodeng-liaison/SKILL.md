@@ -1,7 +1,7 @@
 ---
 name: prodeng-liaison
 description: Answer UX-creator requests and reconcile versioned sibling responses without changing gate verdicts.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - sibling request
@@ -40,6 +40,17 @@ limit a `visual` inspection on an `attribute` characteristic whose
 `limit_samples` holds both its accept and reject sample IDs, and copy the
 viewing condition into the work instruction; `appearance.limit_samples`
 fails until each pair is held.
+
+## Change control for a shared output
+
+Before changing a hash-pinned output such as `out/factory-test-spec.json`,
+coordinate with UX-creator to raise an ECR with the old hash and identify
+consumers. Change the authored production contract and rerun
+`prodeng_author`; do not edit the generated spec. Ask each consumer to
+regenerate its pin and rerun its gates. UX-creator closes the ECO only after
+independent review and a passing `ux_change_check` with the ECR, before/after
+hashes, current gate evidence and all affected consumers listed. Keep a
+stale-pin failure as evidence; do not report closure while any pin is stale.
 
 ## Outbound SLP v2 format and risk
 

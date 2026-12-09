@@ -1,7 +1,7 @@
 ---
 name: prodeng-inspection
 description: Classify product characteristics, design inspection coverage, and use ISO 2859-1 sampling conservatively.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - inspection plan

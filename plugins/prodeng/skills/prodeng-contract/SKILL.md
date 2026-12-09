@@ -1,7 +1,7 @@
 ---
 name: prodeng-contract
 description: Author and inspect the production-engineering source-of-truth JSON contract.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - prodeng contract

@@ -1,7 +1,7 @@
 ---
 name: prodeng-factory-test-mode
 description: Specify a guarded, time-bounded, field-locked factory-test-mode protocol and its firmware/circuit ownership.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - factory test mode
