@@ -57,6 +57,7 @@
 - [SDK v1.64.1 feature evaluation](research/sdk-v1.64.1-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
   Changelog review for SDK 1.63.1 and uv 0.13.9.
 - [SDK v1.65.0 feature evaluation](research/sdk-v1.65.0-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
+- [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
 - [SDK v1.53.0 feature evaluation](research/sdk-v1.53.0-feature-evaluation.md):
   OpenHands SDK/tools adoption decisions.
 - [Agent Canvas v1.25 feature evaluation](research/ac-v1.25-feature-evaluation.md):
