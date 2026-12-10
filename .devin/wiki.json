@@ -94,7 +94,7 @@
       "purpose": "Parent page for the authoritative contracts, generated projections, provenance envelopes, sister liaison, and record protocols that define the repository's data flow.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.prodeng.json`, `src/prodeng/requests.py`, `src/prodeng/records.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/contract.py` — Typed contract schema and load-time reference validation. | `src/prodeng/requests.py` — Deterministic sibling change requests. | `src/prodeng/records.py` — Typed writers for the VibeBB Record Protocol (VRP) v2. Every sibling plugin keeps the same append-only logs under ``observations/<plugin>/`` (see ``docs/records-protocol.md``). The rules live in ``_vrp.py``, a byte-identical copy of the stdlib hook module…"
+          "content": "Primary sources: `src/prodeng/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.prodeng.json`, `src/prodeng/requests.py`, `src/prodeng/records.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "This is a router page, not a duplicate of the child pages. State the central rule that inputs are authoritative and generated artifacts are projections, then direct readers to the exact child for each protocol family."
@@ -102,14 +102,15 @@
         {
           "content": "Use a compact flow diagram or ordered chain if useful: authoritative input -> validation -> deterministic projection/gate -> report/evidence -> sister handoff -> record/reconciliation."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Authoritative Contract Schema",
       "purpose": "Document the production-engineering contract schema, product/variant structure, operations, inspections, EBOM links, factory test mode, work instructions, sampling, validation strictness, and examples.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.prodeng.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/contract.py` — Typed contract schema and load-time reference validation."
+          "content": "Primary sources: `src/prodeng/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.prodeng.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "The contract is the manufacturing plan source of truth. Safety/certification values must trace to applicable standards and procedures; agents must not invent voltages, leakage limits, bond resistance limits, or rework acceptance criteria."
@@ -125,7 +126,7 @@
       "purpose": "Catalog generated outputs, manifests, reports, provenance sidecars, hash bindings, determinism requirements, and the rule that generated artifacts are regenerated rather than edited.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/projections.py`, `src/prodeng/report.py`, `src/prodeng/render.py`, `src/prodeng/projections.py`, `src/prodeng/render.py`, `src/prodeng/report.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/projections.py` — Stable, deterministic manufacturing-plan projections. | `src/prodeng/report.py` — Structured and human-readable production-engineering reports. | `src/prodeng/render.py` — Deterministic PNG views of production-engineering projections."
+          "content": "Primary sources: `src/prodeng/projections.py`, `src/prodeng/report.py`, `src/prodeng/render.py`, `src/prodeng/projections.py`, `src/prodeng/render.py`, `src/prodeng/report.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Be precise about artifact classes: byte-deterministic projections, verdict reports, image/render outputs, and append-only evidence are not interchangeable. A hash or manifest proves identity and freshness, not correctness by itself."
@@ -141,7 +142,7 @@
       "purpose": "Document imports, exports, interchange envelopes, SLP v2 request/response lifecycle, response reconciliation, ownership rules, and the prohibition on importing sister Python packages.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/requests.py`, `src/prodeng/responses.py`, `src/prodeng/imports.py`, `src/prodeng/_envelope.py`, `docs/sister-cooperation.md`, `docs/sister-cooperation.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/requests.py` — Deterministic sibling change requests. | `src/prodeng/responses.py` — Reconcile sibling responses to production-engineering requests. | `src/prodeng/imports.py` — Sibling artifact import adapters with SHA-256 provenance."
+          "content": "Primary sources: `src/prodeng/requests.py`, `src/prodeng/responses.py`, `src/prodeng/imports.py`, `src/prodeng/_envelope.py`, `docs/sister-cooperation.md`, `docs/sister-cooperation.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Distinguish transport validation from semantic completion. `answered` means a response exists and parses; `done` or equivalent completion requires the responder's declared status, passing gate evidence, artifact hashes, and reconciliation. Also distinguish change requests from direct edits: sisters never edit each other's authoritative inputs."
@@ -157,7 +158,7 @@
       "purpose": "Explain VRP v2 decisions, impressions, vision reviews, read receipts, reconciles, hash chaining/deduplication, blind-review isolation, and why advisory records never override deterministic gates.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/records.py`, `src/prodeng/_vrp.py`, `docs/records-and-vision.md`, `docs/records-and-vision.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/records.py` — Typed writers for the VibeBB Record Protocol (VRP) v2. Every sibling plugin keeps the same append-only logs under ``observations/<plugin>/`` (see ``docs/records-protocol.md``). The rules live in ``_vrp.py``, a byte-identical copy of the stdlib hook module… | `src/prodeng/_vrp.py` — VibeBB Record Protocol (VRP) v2 — stdlib rules shared by every plugin. Append-only JSONL logs live under ``<records_dir>`` (from the plugin's ``hooks/records-policy.json``, normally ``observations/<plugin>``): * ``decisions.jsonl`` — design decisions with…"
+          "content": "Primary sources: `src/prodeng/records.py`, `src/prodeng/_vrp.py`, `docs/records-and-vision.md`, `docs/records-and-vision.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Records are evidence and audit history, not verdict authority. Vision observations must be bound to a concrete artifact and hash where required; blind reviewers must not read earlier impressions. Missing records create record debt or review gaps but do not magically invalidate a deterministic artifact unless the repository's hook/gate says so."
@@ -181,36 +182,24 @@
         {
           "content": "Use the child pages rather than embedding every module. Highlight where standard-library-only code is required and where pydantic/mcp or external subprocesses are allowed."
         }
-      ]
-    },
-    {
-      "title": "CLI and Doctor Surface",
-      "purpose": "Document command-line entry points, doctor/environment probes, JSON output conventions, exit/failure behavior, workspace path validation, and how plugin commands reach the CLI.",
-      "page_notes": [
-        {
-          "content": "Primary sources: `src/prodeng/cli.py`, `src/prodeng/doctor.py`, `src/prodeng/__main__.py`, `src/prodeng/workspace.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/cli.py` — Command-line interface for the deterministic prodeng core. | `src/prodeng/doctor.py` — Report the Python and package versions used by the core. | `src/prodeng/workspace.py` — Workspace path validation."
-        },
-        {
-          "content": "A doctor probe reports capability or environment health; it does not authorize skipping a required gate. CLI JSON output is machine-facing evidence, so document exact subcommands and failure semantics rather than paraphrasing help text."
-        },
-        {
-          "content": "Connect each important CLI command to the slash command or launcher path that invokes it. State which commands are local diagnostics, which mutate the workspace, and which only read or validate evidence."
-        }
       ],
-      "parent": "Core Engine and Domain Logic"
+      "parent": "Overview"
     },
     {
-      "title": "MCP Server and Tool Boundary",
-      "purpose": "Document the MCP server or equivalent tool surface, schemas, tool arguments, stdio/runtime boundary, workspace access, and what authority the transport does not have.",
+      "title": "CLI, MCP, and Doctor Surface",
+      "purpose": "Document command-line entry points, doctor/environment probes, MCP or script tool surfaces, JSON output conventions, exit/failure behavior, workspace path validation, and how plugin commands reach deterministic execution.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/mcp_server.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/mcp_server.py` — Expose prodeng operations over a stdio MCP server."
+          "content": "Primary sources: `src/prodeng/cli.py`, `src/prodeng/doctor.py`, `src/prodeng/__main__.py`, `src/prodeng/workspace.py`, `src/prodeng/mcp_server.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "The MCP layer exposes deterministic entry points over stdio; it does not become a second judgement engine. Tool arguments are validated, outputs mirror CLI verdicts, and missing evidence remains unknown/fail-closed rather than being reinterpreted by the transport."
+          "content": "A doctor probe reports capability or environment health; it does not authorize skipping a required gate. CLI and MCP outputs are machine-facing evidence, so document exact commands, schemas, workspace confinement, and failure semantics rather than paraphrasing help text.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Explain the relationship between MCP tools, CLI subcommands, launcher execution, and hooks. If no MCP server exists, say so explicitly and document the actual CLI/script tool boundary instead of inventing one."
+          "content": "Explain how slash commands, launchers, CLI subcommands, MCP tools or scripts, and hooks connect. If this plugin has no separate MCP server, state that explicitly instead of inventing one.",
+          "author": "VibeBB maintainers"
         }
       ],
       "parent": "Core Engine and Domain Logic"
@@ -220,7 +209,7 @@
       "purpose": "Explain deterministic gate checks, report schemas, pass/fail/unknown semantics, negative tests, stale-input detection, evidence limits, and the exact boundaries of what a passing report proves.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/gates.py`, `src/prodeng/report.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/gates.py` — Fail-closed production-engineering checks. | `src/prodeng/report.py` — Structured and human-readable production-engineering reports."
+          "content": "Primary sources: `src/prodeng/gates.py`, `src/prodeng/report.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Production gates fail closed on missing evidence, unknown upstream hashes, invalid sampling inputs, or absent traceability. Rendered sheets and vision review are evidence views only; they cannot change deterministic verdicts."
@@ -232,68 +221,99 @@
       "parent": "Core Engine and Domain Logic"
     },
     {
-      "title": "Authoring and Analysis Pipeline",
-      "purpose": "Explain imports of circuit/mech/wire/UX artifacts, integrated EBOM construction, plan authoring, ISO 2859 sampling selection, FTM/work-instruction generation, and sibling request handling.",
+      "title": "Production Contracts and Manufacturing Plans",
+      "purpose": "Document production-engineering contracts, manufacturing plan structure, product/operation models, validation strictness, and examples.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.prodeng.json`, `src/prodeng/imports.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/contract.py` — Typed contract schema and load-time reference validation. | `src/prodeng/imports.py` — Sibling artifact import adapters with SHA-256 provenance."
+          "content": "Primary sources: `src/prodeng/contract.py`, `docs/contracts.md`, `docs/architecture.md`, `examples/smart-kettle/smart-kettle.prodeng.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Sibling artifacts are imported with SHA-256 provenance. prodeng aggregates manufacturing truth but does not edit circuit, mechanical, wire, firmware, or UX source artifacts directly."
+          "content": "Explain how operations, quality characteristics, capability targets, equipment, materials, and test requirements are declared as the manufacturing plan source of truth.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Describe the pipeline in input-to-output order and name the data objects passed between stages. Separate deterministic transformation from advisory agent judgment and make clear which steps are subprocesses or external tools."
+          "content": "The contract plans production; it does not certify the product or prove a factory executed the plan. Safety and certification values must trace to applicable external procedures.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "Export, Render, and Projection Pipeline",
-      "purpose": "Document manufacturing-plan projections, EBOM outputs, work instructions, FTM artifacts, inspection/sampling tables, production sheets, reports, provenance, and deterministic PNG renders.",
+      "title": "Integrated EBOM and Upstream Artifact Imports",
+      "purpose": "Document integrated EBOM construction, upstream artifact imports, provenance validation, hash-bound inputs, and cross-plugin manufacturing dependencies.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/projections.py`, `src/prodeng/render.py`, `src/prodeng/report.py`, `src/prodeng/ebom.py`, `src/prodeng/sampling.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/projections.py` — Stable, deterministic manufacturing-plan projections. | `src/prodeng/render.py` — Deterministic PNG views of production-engineering projections. | `src/prodeng/report.py` — Structured and human-readable production-engineering reports."
+          "content": "Primary sources: `src/prodeng/ebom.py`, `src/prodeng/imports.py`, `src/prodeng/ux_liaison.py`, `docs/sister-cooperation.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Production sheets and PNGs are deterministic views. They are audit/review artifacts, not evidence that a factory performed the work or that safety certification passed."
+          "content": "Describe how electrical, mechanical, firmware, wire, UX, and other artifacts are imported into a manufacturing view without editing sister-owned inputs.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Cross-link the visual/advisory review path: renders are evidence for review, not gate authority unless a deterministic lint/check reads them. Note deterministic byte stability, image provenance, and any external renderer subprocess requirements."
+          "content": "An imported artifact proves only what its producer validated. Integration does not upgrade stale, malformed, or incomplete upstream evidence into manufacturing readiness.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "Integrated EBOM and Upstream Imports",
-      "purpose": "Document integration of circuit, mechanical, wire, firmware, and UX artifacts into a unit EBOM with provenance, freshness checks, dependency reconciliation, and sibling change requests.",
+      "title": "Sampling, Factory Test Mode, and Control Plans",
+      "purpose": "Document sampling logic, factory-test-mode requirements, control-plan generation, capability targets, reaction plans, and quality evidence boundaries.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/ebom.py`, `src/prodeng/imports.py`, `src/prodeng/requests.py`, `src/prodeng/responses.py`, `src/prodeng/ux_liaison.py`, `docs/sister-cooperation.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/ebom.py` — Integrated product EBOM: one unit's parts from the pinned circuit, mech and wire sources. | `src/prodeng/imports.py` — Sibling artifact import adapters with SHA-256 provenance. | `src/prodeng/requests.py` — Deterministic sibling change requests."
+          "content": "Primary sources: `src/prodeng/sampling.py`, `src/prodeng/gates.py`, `docs/adr/0004-factory-test-mode-contract.md`, `docs/architecture.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "The EBOM is only as authoritative as its pinned inputs. Hash mismatch, stale artifacts, missing responses, or unowned assumptions must remain visible rather than being normalized away."
+          "content": "Explain how inspection and test requirements become control plans, sampling expectations, factory-test specifications, and deterministic gate checks.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Connect to SLP v2, interchange envelope, family artifact ownership, and production gates consuming upstream evidence."
+          "content": "Measured Cpk, certification-test outcomes, and factory acceptance are outside the tool. The agent declares required controls and checks their internal consistency, not real-world compliance.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "Sampling, Factory Test Mode, and Work Instructions",
-      "purpose": "Document ISO 2859/JIS Z 9015 sampling tables, AQL logic, factory-test-mode contract, work-instruction/TWI projections, inspection criteria, safety traceability, and production-sheet rendering.",
+      "title": "Work Instructions and Production Projections",
+      "purpose": "Document TWI work instructions, operation projections, production sheets, reports, deterministic rendering, and generated manufacturing artifacts.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/prodeng/sampling.py`, `src/prodeng/projections.py`, `src/prodeng/render.py`, `src/prodeng/gates.py`, `plugins/prodeng/skills/prodeng-factory-test-mode`, `plugins/prodeng/skills/prodeng-work-instructions`, `plugins/prodeng/skills/prodeng-inspection`, `plugins/prodeng/agents/prodeng-ftm.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/prodeng/sampling.py` — ISO 2859-1 / JIS Z 9015-1 single sampling plans (normal inspection). Implements Table 1 (sample size code letters) and Table 2-A (single sampling, normal inspection) for AQL 0.010-10 % nonconforming. Table 2-A is a diagonal table: along each diagonal (code… | `src/prodeng/projections.py` — Stable, deterministic manufacturing-plan projections. | `src/prodeng/render.py` — Deterministic PNG views of production-engineering projections."
+          "content": "Primary sources: `src/prodeng/projections.py`, `src/prodeng/render.py`, `src/prodeng/report.py`, `docs/adr/0005-work-instructions-twi.md`, `examples/smart-kettle/out/smart-kettle/work-instructions.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Sampling tables implement specific normal-inspection standards subsets; they are not universal quality guarantees. FTM and work instructions are planned artifacts until executed and recorded in production evidence."
+          "content": "Trace how contract operations become controlled-instruction drafts, QC tables, production sheets, reports, and provenance-bound output files.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Cross-link ADRs on ISO sampling, FTM, TWI, deterministic renders, UX liaison, and safety/certification traceability."
+          "content": "Generated instructions are not released controlled documents by themselves. Visual inspection and document review are evidence inputs, not manufacturing approval.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
+    },
+    {
+      "title": "Certification-Bound Safety Values and Evidence Limits",
+      "purpose": "Document safety/certification value provenance, human escalation, unsafe-limit handling, traceability, and the strict limits of production-engineering evidence.",
+      "parent": "Core Engine and Domain Logic",
+      "page_notes": [
+        {
+          "content": "Primary sources: `docs/operations.md`, `docs/research/production-engineering.md`, `src/prodeng/records.py`, `src/prodeng/requests.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "Explain how safety-critical voltages, leakage limits, bond resistance, and acceptance criteria must cite applicable standards and certification procedures before use.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "Never invent certification values or treat example values as universally valid. Missing evidence stops or escalates; it must not be filled with plausible defaults.",
+          "author": "VibeBB maintainers"
+        }
+      ]
     },
     {
       "title": "OpenHands and AgentCanvas Plugin",
@@ -308,7 +328,8 @@
         {
           "content": "Use the child pages for each asset class. Mention installation modes and versioned release verification only at the boundary level."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Agents and Delegation",
@@ -363,7 +384,7 @@
       "purpose": "Document lifecycle hooks by event and effect: session start, intake, pre-tool rails, generated-artifact protection, vision/image records, stop status, record debt, and shared versus repo-specific hooks.",
       "page_notes": [
         {
-          "content": "Primary sources: `plugins/prodeng/hooks/hooks.json`, `plugins/prodeng/hooks/records-policy.json`, `plugins/prodeng/hooks/scripts/_records.py`, `plugins/prodeng/hooks/scripts/blind_guard.py`, `plugins/prodeng/hooks/scripts/ensure_agent_profiles.py`, `plugins/prodeng/hooks/scripts/ensure_llm_profiles.py`, `plugins/prodeng/hooks/scripts/intake_attachments.py`, `plugins/prodeng/hooks/scripts/prodeng_doctor.py`, `plugins/prodeng/hooks/scripts/protect_generated.py`, `plugins/prodeng/hooks/scripts/record_image_observation.py`, `plugins/prodeng/hooks/scripts/record_vision_tool_event.py`, `plugins/prodeng/hooks/scripts/report_prodeng_status.py`, `plugins/prodeng/hooks/scripts/require_records.py`, `plugins/prodeng/hooks/scripts/safety_rail.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `plugins/prodeng/hooks/scripts/_records.py` — Canonical stdlib VRP v2 rules for append-only JSONL record logs, validation, hashing, and deduplication. | `plugins/prodeng/hooks/scripts/blind_guard.py` — Keeps a blind reviewer isolated by denying reads of earlier reviews and impressions; the guarding hook is declared only by the blind-review agent. | `plugins/prodeng/hooks/scripts/ensure_agent_profiles.py` — SessionStart provisioning of the repository's VibeBB agent profile so Agent Canvas resolves the intended agent lane."
+          "content": "Primary sources: `plugins/prodeng/hooks/hooks.json`, `plugins/prodeng/hooks/records-policy.json`, `plugins/prodeng/hooks/scripts/_records.py`, `plugins/prodeng/hooks/scripts/blind_guard.py`, `plugins/prodeng/hooks/scripts/ensure_agent_profiles.py`, `plugins/prodeng/hooks/scripts/ensure_llm_profiles.py`, `plugins/prodeng/hooks/scripts/intake_attachments.py`, `plugins/prodeng/hooks/scripts/prodeng_doctor.py`, `plugins/prodeng/hooks/scripts/protect_generated.py`, `plugins/prodeng/hooks/scripts/record_image_observation.py`, `plugins/prodeng/hooks/scripts/record_vision_tool_event.py`, `plugins/prodeng/hooks/scripts/report_prodeng_status.py`, `plugins/prodeng/hooks/scripts/require_records.py`, `plugins/prodeng/hooks/scripts/safety_rail.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Hooks enforce narrow deterministic rails; they are not a general security analyzer. Shared canonical hooks must stay synchronized across the family, while repo-specific hooks intentionally differ. Hook denial or record enforcement does not replace a domain gate."
@@ -379,7 +400,7 @@
       "purpose": "Explain how plugin commands resolve the package/image, Docker-only or stdlib-only execution, release-image verification, workspace registry/broker behavior, host-mode exceptions, and failure modes.",
       "page_notes": [
         {
-          "content": "Primary sources: `plugins/prodeng/scripts/prodeng_launcher.py`, `plugins/prodeng/scripts/prodeng_release_image.py`, `plugins/prodeng/scripts/workspace_broker.py`, `plugins/prodeng/skills`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `plugins/prodeng/scripts/prodeng_launcher.py` — Resolve the prodeng package and tools image, then exec inside Docker. Plugin installs update the assets under plugins/prodeng but do not reinstall the `prodeng` Python package, and the host interpreter is not guaranteed to carry the package dependencies. The… | `plugins/prodeng/scripts/prodeng_release_image.py` — Resolve and authenticate the tools image for a published Production Engineering version. | `plugins/prodeng/scripts/workspace_broker.py` — AgentCanvas registry validation and local MCP stdio routing."
+          "content": "Primary sources: `plugins/prodeng/scripts/prodeng_launcher.py`, `plugins/prodeng/scripts/prodeng_release_image.py`, `plugins/prodeng/scripts/workspace_broker.py`, `plugins/prodeng/skills`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "The launcher is a boundary, not the product logic. It resolves the correct runtime and fails closed when the pinned image or package cannot be found. Any host mode is explicit developer behavior, never an invisible fallback."
@@ -403,7 +424,8 @@
         {
           "content": "Direct readers to the three child pages: image contents/build, digest/attestation/SBOM, and hardening/vulnerability/license controls."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Tools Image Contents and Build",
@@ -426,7 +448,7 @@
       "purpose": "Explain digest pinning, image-digests.json/tools-image.json ownership, release-image verification, Sigstore/GitHub attestation, package-level SPDX SBOM, and what each artifact proves.",
       "page_notes": [
         {
-          "content": "Primary sources: `docker/image-digests.json`, `scripts/print_locked_image.py`, `scripts/pull_locked_image.py`, `scripts/run_in_locked_image.py`, `scripts/package_level_sbom.py`, `scripts/validate_release_candidate.py`, `plugins/prodeng/scripts/prodeng_release_image.py`, `scripts/validate_release_candidate.py`, `scripts/validate_release.sh`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/print_locked_image.py` — Print a digest-pinned image reference from the repository lock. | `scripts/pull_locked_image.py` — Pull a digest-pinned image from the repository lock. | `scripts/run_in_locked_image.py` — Run a command inside the digest-pinned prodeng-tools image. Resolves the image ref from ``docker/image-digests.json`` (same lock the publish workflow writes), pulls it when absent, then ``docker run``s the given command with the repository bind-mounted at its…"
+          "content": "Primary sources: `docker/image-digests.json`, `scripts/print_locked_image.py`, `scripts/pull_locked_image.py`, `scripts/run_in_locked_image.py`, `scripts/package_level_sbom.py`, `scripts/validate_release_candidate.py`, `plugins/prodeng/scripts/prodeng_release_image.py`, `scripts/validate_release_candidate.py`, `scripts/validate_release.sh`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "A digest lock pins identity; attestation proves the published artifact chain; SBOM supports supply-chain review. None of these alone proves functional correctness. Do not describe checked-in development pins as rewritten by normal feature PRs if the publisher owns them."
@@ -442,7 +464,7 @@
       "purpose": "Document Trivy gates, SARIF/code scanning, container hardening audits, license/notice controls, dependency update surveillance, deferrals, and approved exceptions.",
       "page_notes": [
         {
-          "content": "Primary sources: `scripts/trivy_gate_triage.py`, `scripts/check_dependency_updates.py`, `scripts/dependency_update_deferrals.json`, `THIRD_PARTY_NOTICES.md`, `.trivyignore`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/trivy_gate_triage.py` — Triage Trivy image-gate findings for the publish workflows. Reads a Trivy JSON report (from ``trivy image --format json``) and groups HIGH/CRITICAL findings into the handling buckets the family uses: - ``re-resolve``: packages inside the OpenHands SDK… | `scripts/check_dependency_updates.py` — Report dependency updates without modifying repository source files. Surfaces checked: direct/dev PyPI dependencies (compared against the resolved versions in uv.lock), uv.lock transitive drift via `uv lock --upgrade --dry-run`, the uv required-version pin,…"
+          "content": "Primary sources: `scripts/trivy_gate_triage.py`, `scripts/check_dependency_updates.py`, `scripts/dependency_update_deferrals.json`, `THIRD_PARTY_NOTICES.md`, `.trivyignore`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Vulnerability and license controls are policy gates with explicit waivers or deferrals, not informal judgment. Do not hide known upstream limitations; state whether a finding is fixed, deferred, waived, or not applicable."
@@ -466,14 +488,15 @@
         {
           "content": "Emphasize the difference between local verification, PR CI, locked-image e2e, release verification, and user/physical validation."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Tests, verify_all, and Coverage",
       "purpose": "Document unit/integration tests, verify_all stages/groups/shards, structural coverage ratchets, mutation probes, plugin-load checks, docs checks, negative tests, and how to choose the smallest useful verification.",
       "page_notes": [
         {
-          "content": "Primary sources: `tests`, `scripts/verify_all.py`, `scripts/structural_coverage.py`, `scripts/check_plugin_load.py`, `scripts/verify_docs.py`, `scripts/verify_all.py`, `scripts/structural_coverage.py`, `scripts/check_plugin_load.py`, `scripts/mutation_probe.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/verify_all.py` — Run the canonical repository verification stages. Commands declared `barrier=True` always run alone in declaration order; consecutive non-barrier commands run in parallel up to `--jobs` workers. `--group`, `--match`, and `--shard K/N` select subsets so CI can… | `scripts/structural_coverage.py` — Structural coverage beyond coverage.py: C2, MCC, MC/DC and boundary values. coverage.py measures statement (C0) and branch (C1) coverage. This module adds the criteria it cannot see, measured inside the normal pytest run: * decision coverage including… | `scripts/check_plugin_load.py` — Load plugins/prodeng through the OpenHands SDK plugin loader and assert the expected agents, skills, commands, hooks, and manifest version. Exits 0 on success and prints a one-line summary; exits 1 listing every mismatch. Intended for the `plugin-load` CI job."
+          "content": "Primary sources: `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "A skipped test is not evidence. Coverage floors measure structural execution, not product correctness. Plugin-load checks prove asset registration, not a completed domain workflow. Match the verification claim to the exact revision and lane that ran."
@@ -489,7 +512,7 @@
       "purpose": "Document CI workflows, required checks, workflow lint/security, image publishing, release approvals/versioning, post-merge boundaries, maintenance automations, and operational runbooks.",
       "page_notes": [
         {
-          "content": "Primary sources: `.github/workflows/cache-sweep.yml`, `.github/workflows/check-dependency-updates.yml`, `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/container-audit.yml`, `.github/workflows/dependency-review.yml`, `.github/workflows/ghcr-tag-retention.yml`, `.github/workflows/locked-image-check.yml`, `.github/workflows/main-ci-failure-issue.yml`, `.github/workflows/mutation.yml`, `.github/workflows/pr-branch-cleanup.yml`, `.github/workflows/publish-prodeng-images.yml`, `.github/workflows/release.yml`, `.github/workflows/scorecard.yml`, `.github/workflows/workflow-lint.yml`, `docs/operations.md`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`, `automations/README.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/validate_release_candidate.py` — Resolve a gated Production Engineering image candidate for the tagged version."
+          "content": "Primary sources: `.github/workflows/cache-sweep.yml`, `.github/workflows/check-dependency-updates.yml`, `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/container-audit.yml`, `.github/workflows/dependency-review.yml`, `.github/workflows/ghcr-tag-retention.yml`, `.github/workflows/locked-image-check.yml`, `.github/workflows/main-ci-failure-issue.yml`, `.github/workflows/mutation.yml`, `.github/workflows/pr-branch-cleanup.yml`, `.github/workflows/publish-prodeng-images.yml`, `.github/workflows/release.yml`, `.github/workflows/scorecard.yml`, `.github/workflows/workflow-lint.yml`, `docs/operations.md`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`, `automations/README.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Required-check behavior is operational truth: a skipped job may satisfy a check, workflow_dispatch does not necessarily satisfy PR rules, and release/publish steps often have main-only or approval boundaries. Do not claim post-merge or production verification from a PR lane alone."
@@ -505,7 +528,7 @@
       "purpose": "Map worked examples, architecture decision records, research notes, feature evaluations, glossaries, and improvement notes; explain which are normative, historical, or exploratory.",
       "page_notes": [
         {
-          "content": "Primary sources: `examples/smart-kettle`, `docs/adr`, `docs/research`, `docs/improvement-notes.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
+          "content": "Primary sources: `examples/smart-kettle`, `docs/adr`, `docs/research`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "ADRs explain decisions and constraints but are not all equally current; research/evaluation notes may be exploratory or negative results. Examples demonstrate supported flows only for the inputs they actually use. Do not treat roadmap or research text as shipped behavior."
