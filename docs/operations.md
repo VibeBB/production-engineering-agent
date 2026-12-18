@@ -549,3 +549,10 @@ When sweeping dependencies to latest releases:
   not adopted: current tests use ordinary pytest/Hypothesis properties and do
   not need fuzz-worker or low-level sizing control. No test API migration is
   required.
+
+2026-12-18 publish-cache hardening: the tools-image publish build now passes a
+per-run `SECURITY_UPDATE_CACHE_BUSTER` build argument and the Dockerfile uses it
+in the final apt security-refresh layer. This preserves cache reuse for heavy
+toolchain/dependency layers while preventing a stale cached apt layer from
+hiding security fixes that were published after the pinned base digest. Local
+builds keep the deterministic `local` default.
