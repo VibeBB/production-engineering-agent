@@ -164,7 +164,7 @@ Deferrals unchanged (mcp 2.x, Python 3.15 default); mcp reason refreshed to cite
 
 Deferrals unchanged (mcp 2.x, Python 3.15 default); reasons refreshed.
 
-## 2026-10-12 dependency sweep (sdk 1.54.0, uv 0.13.0)
+## 2026-10-12 dependency sweep (sdk 1.54.0, uv 0.14.0)
 
 | Component | From -> to | Changelog review decision |
 | --- | --- | --- |
@@ -211,7 +211,7 @@ locally present image, and `--warn` doctor paths never verify.
 
 ## Local development
 
-Use Python 3.14+ and uv 0.13.0:
+Use Python 3.14+ and uv 0.14.0:
 
 ```bash
 uv sync --all-groups
@@ -529,3 +529,23 @@ When sweeping dependencies to latest releases:
   broad transitive upgrade. Repo-specific update: hypothesis 6.170.29 -> 6.170.35.
   Full changelog review:
   [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md).
+
+- 2026-12-18: Dependency sweep. sdk/tools `==1.67.0` -> `==1.73.1`,
+  uv `==0.13.13` -> `==0.14.0`, pytest-xdist `3.8.0` -> `3.9.0`,
+  ruff `0.17.6` -> `0.17.8`, and codeql-action v4.39.6 -> v4.39.7.
+  Python lockfiles were regenerated with uv 0.14.0, including checker-visible
+  transitive maintenance updates.
+  The dependency checkers now parse uv dry-run update lines from stderr as well
+  as stdout because uv 0.14.0 emits those lines on stderr; this keeps the
+  transitive-drift surface exhaustive.
+  Full shared changelog review:
+  [SDK v1.73.1 feature evaluation](research/sdk-v1.73.1-feature-evaluation.md).
+  Repo-specific update: hypothesis `6.170.35` -> `6.177.1`. The complete
+  v6.170.36-v6.177.1 release notes were reviewed. Adopted implicitly are
+  lower per-case overhead, deterministic derandomize fixes, shrinking and
+  strategy correctness fixes, stabilized observability defaults, and numerous
+  HypoFuzz reliability improvements. The merged HypoFuzz extra/dashboard,
+  `hypothesis.lowlevel`, and custom observability callbacks are available but
+  not adopted: current tests use ordinary pytest/Hypothesis properties and do
+  not need fuzz-worker or low-level sizing control. No test API migration is
+  required.
