@@ -218,3 +218,16 @@ def test_python_versions_still_flag_source_without_latest(
     ci_statuses = [status for status in statuses if status.source.endswith("ci.yml")]
     assert ci_statuses
     assert all(status.outdated for status in ci_statuses)
+
+
+def test_default_run_uv_reads_update_lines_from_stderr(tmp_path: Path) -> None:
+    fake_uv = tmp_path / "fake-uv"
+    fake_uv.write_text(
+        "#!/bin/sh\necho 'Update transitive-dep v1.0.0 -> v1.1.0' >&2\n",
+        encoding="utf-8",
+    )
+    fake_uv.chmod(0o755)
+    output = check_dependency_updates._default_run_uv(  # pyright: ignore[reportPrivateUsage]
+        [str(fake_uv)], tmp_path
+    )
+    assert "Update transitive-dep v1.0.0 -> v1.1.0" in output
