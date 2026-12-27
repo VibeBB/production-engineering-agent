@@ -83,8 +83,7 @@ jobs:
           # uv.lock, so changes to either must exercise an image built from
           # this revision. The publish-owned digest lock alone is not a
           # rebuild trigger: its purpose is to test the locked-image path.
-          if grep -Ev '^docker/image-digests\.json$' "$RUNNER_TEMP/changed-files" \
-              | grep -Eq '^(docker/|\.dockerignore$|pyproject\.toml$|uv\.lock$)'; then
+          if grep -Eq '^(docker/|\.dockerignore$|pyproject\.toml$|uv\.lock$)' < <(grep -Ev '^docker/image-digests\.json$' "$RUNNER_TEMP/changed-files"); then
             echo "docker=true" >> "$GITHUB_OUTPUT"
           else
             echo "docker=false" >> "$GITHUB_OUTPUT"
